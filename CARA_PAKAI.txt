@@ -1,0 +1,21 @@
+CARA MENGGUNAKAN FILE TOKO KELONTONG (LARAVEL 12)
+==================================================
+
+1. Buat proyek Laravel 12 di folder Laragon (C:\laragon\www):
+   composer create-project laravel/laravel toko_kelontong
+
+2. Copy-paste seluruh folder (`app`, `database`, `resources`, `routes`) dari paket ZIP ini ke dalam folder `C:\laragon\www\toko_kelontong` (pilih Replace/Timpa jika diminta).
+
+3. Database (`db_toko`):
+   - Atur file `.env` pada bagian database menjadi:
+     DB_CONNECTION=mysql
+     DB_HOST=127.0.0.1
+     DB_PORT=3306
+     DB_DATABASE=db_toko
+     DB_USERNAME=root
+     DB_PASSWORD=
+   - Kamu bisa langsung import file `db_toko.sql` ke HeidiSQL / phpMyAdmin (sudah ada tabel `products` + 5 data awal), ATAU buat database kosong `db_toko` lalu jalankan `php artisan migrate`.
+
+4. Jalankan server:
+   php artisan serve
+   Buka http://127.0.0.1:8000 di browser.
