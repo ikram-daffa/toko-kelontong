@@ -333,6 +333,9 @@
                 <a href="{{ route('transactions.index') }}" class="sidebar-link {{ request()->routeIs('transactions.*') ? 'active' : '' }}">
                     <i class="bi bi-receipt"></i> Riwayat Transaksi
                 </a>
+                <a href="{{ route('guide.index') }}" class="sidebar-link {{ request()->routeIs('guide.*') ? 'active' : '' }}">
+                    <i class="bi bi-book"></i> Panduan
+                </a>
             </nav>
 
             <div class="sidebar-footer">
@@ -369,6 +372,7 @@
                     <a href="{{ route('categories.index') }}" class="sidebar-link {{ request()->routeIs('categories.*') ? 'active' : '' }}"><i class="bi bi-tags"></i> Kategori</a>
                     <a href="{{ route('suppliers.index') }}" class="sidebar-link {{ request()->routeIs('suppliers.*') ? 'active' : '' }}"><i class="bi bi-truck"></i> Supplier</a>
                     <a href="{{ route('transactions.index') }}" class="sidebar-link {{ request()->routeIs('transactions.*') ? 'active' : '' }}"><i class="bi bi-receipt"></i> Riwayat Transaksi</a>
+                    <a href="{{ route('guide.index') }}" class="sidebar-link {{ request()->routeIs('guide.*') ? 'active' : '' }}"><i class="bi bi-book"></i> Panduan</a>
                 </nav>
                 <div class="pt-3 border-top border-secondary border-opacity-25">
                     <a href="https://github.com/ikram-daffa/toko-kelontong" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light w-100 mb-2">

@@ -32,6 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('suppliers', SupplierController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::get('/stock-movements', [StockMovementController::class, 'index'])->name('stock-movements.index');
+    Route::view('/panduan', 'guide.index')->name('guide.index');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
