@@ -96,6 +96,11 @@
                         <td class="text-end">
                             <div class="d-inline-flex gap-1">
                                 <button type="button" class="btn btn-soft btn-sm"
+                                        onclick="showQrModal({{ Js::from($product->kode_produk) }}, {{ Js::from($product->nama_produk) }}, {{ (int) $product->harga }})"
+                                        title="Lihat / Cetak QR Code">
+                                    <i class="bi bi-qr-code"></i> QR
+                                </button>
+                                <button type="button" class="btn btn-soft btn-sm"
                                         data-bs-toggle="modal"
                                         data-bs-target="#restockModal{{ $product->id }}"
                                         title="Penyesuaian Stok">
@@ -165,4 +170,53 @@
         </table>
     </div>
 </div>
+
+<!-- Modal Label QR Code Produk -->
+<div class="modal fade" id="qrLabelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="h6 modal-title fw-bold">Label QR Produk</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div id="qrCodeBox" class="d-inline-block p-3 bg-white border rounded mb-2"></div>
+                <div class="fw-bold" id="qrProductName"></div>
+                <div class="font-mono text-muted" id="qrProductCode" style="font-size: 0.85rem;"></div>
+                <div class="fw-semibold tabular mt-1" id="qrProductPrice" style="color: var(--accent);"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-soft btn-sm" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="btn btn-accent btn-sm" onclick="window.print()">
+                    <i class="bi bi-printer me-1"></i> Cetak Label
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
+
+@push('scripts')
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+    let qrLabelModalInstance = null;
+    function showQrModal(code, name, price) {
+        if (!qrLabelModalInstance) {
+            qrLabelModalInstance = new bootstrap.Modal(document.getElementById('qrLabelModal'));
+        }
+        const box = document.getElementById('qrCodeBox');
+        box.innerHTML = '';
+        new QRCode(box, {
+            text: code,
+            width: 160,
+            height: 160,
+            colorDark: '#132A1E',
+            colorLight: '#ffffff',
+        });
+        document.getElementById('qrProductName').textContent = name;
+        document.getElementById('qrProductCode').textContent = code;
+        document.getElementById('qrProductPrice').textContent = 'Rp ' + Number(price || 0).toLocaleString('id-ID');
+        qrLabelModalInstance.show();
+    }
+</script>
+@endpush

@@ -336,23 +336,6 @@
             </nav>
 
             <div class="sidebar-footer">
-                <div class="github-install-box">
-                    <div class="d-flex align-items-center gap-2 text-white fw-semibold" style="font-size: 0.82rem;">
-                        <i class="bi bi-github"></i> Source Code &amp; Install
-                    </div>
-                    <p class="text-white-50 mb-2 mt-1" style="font-size: 0.75rem; line-height: 1.35;">
-                        Mau pasang di PC lain? Unduh proyek lengkap + SQL di GitHub.
-                    </p>
-                    <div class="d-flex gap-1">
-                        <a href="https://github.com/ikram-daffa/toko-kelontong" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light flex-fill" style="font-size: 0.75rem;">
-                            Repo
-                        </a>
-                        <a href="https://github.com/ikram-daffa/toko-kelontong/archive/refs/heads/main.zip" class="btn btn-sm btn-success flex-fill" style="font-size: 0.75rem;">
-                            Download ZIP
-                        </a>
-                    </div>
-                </div>
-
                 <div class="d-flex align-items-center justify-content-between gap-2 px-1">
                     <div class="text-truncate">
                         <div class="text-white fw-semibold text-truncate" style="font-size: 0.85rem;">{{ Auth::user()->name }}</div>
@@ -411,10 +394,6 @@
                     <h1 class="h5 mb-0 fw-bold">@yield('page_title', 'Toko Kelontong')</h1>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <a href="https://github.com/ikram-daffa/toko-kelontong" target="_blank" rel="noopener" class="btn btn-soft btn-sm d-none sm:inline-flex d-sm-inline-flex align-items-center gap-1">
-                        <i class="bi bi-github"></i>
-                        <span class="d-none d-md-inline">GitHub</span>
-                    </a>
                     <a href="{{ route('pos.index') }}" class="btn btn-accent btn-sm d-inline-flex align-items-center gap-1">
                         <i class="bi bi-cart-plus"></i>
                         <span>Buka Kasir</span>
@@ -466,12 +445,8 @@
                 <span>Toko Kelontong</span>
             </a>
             <div class="d-flex align-items-center gap-2">
-                <a href="https://github.com/ikram-daffa/toko-kelontong" target="_blank" rel="noopener" class="btn btn-soft btn-sm">
-                    <i class="bi bi-github me-1"></i>GitHub
-                </a>
-                <a href="https://github.com/ikram-daffa/toko-kelontong/archive/refs/heads/main.zip" class="btn btn-accent btn-sm">
-                    <i class="bi bi-download me-1"></i>Download ZIP
-                </a>
+                <a href="{{ route('login') }}" class="btn btn-soft btn-sm">Login</a>
+                <a href="{{ route('register') }}" class="btn btn-accent btn-sm">Daftar</a>
             </div>
         </header>
 

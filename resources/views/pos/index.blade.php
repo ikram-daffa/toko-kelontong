@@ -9,13 +9,13 @@
     <div class="col-lg-7">
         <div class="panel p-3 mb-3">
             <div class="row g-2 align-items-center">
-                <div class="col-md-7">
+                <div class="col-md-5">
                     <div class="input-group">
                         <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
-                        <input type="text" id="posSearch" class="form-control border-start-0" placeholder="Cari nama barang atau kode SKU...">
+                        <input type="text" id="posSearch" class="form-control border-start-0" placeholder="Cari nama barang atau SKU...">
                     </div>
                 </div>
-                <div class="col-md-5">
+                <div class="col-md-4">
                     <select id="posCategory" class="form-select">
                         <option value="">Semua Kategori</option>
                         @foreach ($categories as $cat)
@@ -23,6 +23,32 @@
                         @endforeach
                     </select>
                 </div>
+                <div class="col-md-3 d-flex justify-content-md-end">
+                    <div class="form-check form-switch mb-0 d-flex align-items-center gap-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="qrModeToggle">
+                        <label class="form-check-label fw-medium" for="qrModeToggle" style="font-size: 0.84rem; cursor: pointer;">
+                            Mode Scan QR
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar Scanner QR / Barcode (Muncul saat Mode Scan QR aktif) -->
+            <div id="qrScannerBar" class="mt-3 pt-3 border-top d-none">
+                <div class="row g-2 align-items-center">
+                    <div class="col-sm-8">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-upc-scan text-success"></i></span>
+                            <input type="text" id="barcodeInput" class="form-control font-mono" placeholder="Scan QR/Barcode atau ketik kode lalu Enter (contoh: KLT-001)">
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <button type="button" class="btn btn-accent w-100" onclick="openCameraScanner()">
+                            <i class="bi bi-qr-code-scan me-1"></i> Scan Kamera
+                        </button>
+                    </div>
+                </div>
+                <div id="scanFeedback" class="mt-2 small d-none"></div>
             </div>
         </div>
 
@@ -126,11 +152,112 @@
         </div>
     </div>
 </div>
+<!-- Modal Scanner Kamera QR -->
+<div class="modal fade" id="cameraModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="h6 modal-title fw-bold">Scan QR Code Produk</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div id="qrReader" style="width: 100%;"></div>
+                <div class="text-muted mt-2" style="font-size: 0.82rem;">Arahkan kamera ke QR Code kode produk (contoh: <code>KLT-001</code>).</div>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
+    const posProducts = @json($products);
     const cart = [];
+    const QR_MODE_KEY = 'toko_kelontong_qr_mode';
+    let html5QrScanner = null;
+    let cameraModalInstance = null;
+
+    // Mode Scan QR Toggle
+    const qrToggle = document.getElementById('qrModeToggle');
+    const qrBar = document.getElementById('qrScannerBar');
+    const barcodeInput = document.getElementById('barcodeInput');
+
+    function applyQrMode(enabled) {
+        qrToggle.checked = enabled;
+        localStorage.setItem(QR_MODE_KEY, enabled ? '1' : '0');
+        if (enabled) {
+            qrBar.classList.remove('d-none');
+            setTimeout(() => barcodeInput.focus(), 50);
+        } else {
+            qrBar.classList.add('d-none');
+        }
+    }
+
+    qrToggle.addEventListener('change', () => applyQrMode(qrToggle.checked));
+    applyQrMode(localStorage.getItem(QR_MODE_KEY) === '1');
+
+    function showScanFeedback(msg, isError = false) {
+        const fb = document.getElementById('scanFeedback');
+        fb.textContent = msg;
+        fb.className = 'mt-2 small ' + (isError ? 'text-danger fw-medium' : 'text-success fw-medium');
+        fb.classList.remove('d-none');
+    }
+
+    function processScannedCode(rawCode) {
+        const code = String(rawCode || '').trim().toLowerCase();
+        if (!code) return;
+        const found = posProducts.find(p => String(p.kode_produk).toLowerCase() === code);
+        if (!found) {
+            showScanFeedback(`Kode "${rawCode}" tidak ditemukan di daftar produk.`, true);
+            return;
+        }
+        if (found.stok <= 0) {
+            showScanFeedback(`Stok ${found.nama_produk} sedang habis.`, true);
+            return;
+        }
+        addToCart(found.id, found.nama_produk, found.kode_produk, Number(found.harga), Number(found.stok), found.satuan || 'pcs');
+        showScanFeedback(`Ditambahkan: ${found.nama_produk} (${found.kode_produk})`, false);
+    }
+
+    barcodeInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            processScannedCode(barcodeInput.value);
+            barcodeInput.value = '';
+        }
+    });
+
+    function openCameraScanner() {
+        if (!cameraModalInstance) {
+            cameraModalInstance = new bootstrap.Modal(document.getElementById('cameraModal'));
+        }
+        cameraModalInstance.show();
+    }
+
+    document.getElementById('cameraModal').addEventListener('shown.bs.modal', () => {
+        if (typeof Html5Qrcode === 'undefined') return;
+        html5QrScanner = new Html5Qrcode('qrReader');
+        html5QrScanner.start(
+            { facingMode: 'environment' },
+            { fps: 10, qrbox: { width: 220, height: 220 } },
+            (decodedText) => {
+                processScannedCode(decodedText);
+                cameraModalInstance.hide();
+            }
+        ).catch(() => {
+            showScanFeedback('Kamera tidak tersedia atau izin ditolak. Gunakan input scanner di atas.', true);
+        });
+    });
+
+    document.getElementById('cameraModal').addEventListener('hidden.bs.modal', () => {
+        if (html5QrScanner) {
+            html5QrScanner.stop().catch(() => {}).finally(() => {
+                html5QrScanner.clear();
+                html5QrScanner = null;
+            });
+        }
+    });
 
     function formatRp(num) {
         return 'Rp ' + Number(num || 0).toLocaleString('id-ID');

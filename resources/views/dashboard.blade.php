@@ -212,24 +212,4 @@
         </div>
     </div>
 </div>
-
-<!-- Install Source Code via GitHub -->
-<div class="panel p-4">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-        <div>
-            <h2 class="h6 fw-bold mb-1">Pasang Aplikasi Toko Kelontong di PC Lain</h2>
-            <p class="text-muted mb-0" style="font-size: 0.9rem;">
-                Proyek Laravel 12 lengkap dengan database <code>db_toko.sql</code>, fitur kasir POS, mutasi stok, dan autentikasi tersedia gratis di GitHub.
-            </p>
-        </div>
-        <div class="d-flex flex-wrap gap-2 flex-shrink-0">
-            <a href="https://github.com/ikram-daffa/toko-kelontong" target="_blank" rel="noopener" class="btn btn-dark">
-                <i class="bi bi-github me-1"></i> Lihat GitHub
-            </a>
-            <a href="https://github.com/ikram-daffa/toko-kelontong/archive/refs/heads/main.zip" class="btn btn-accent">
-                <i class="bi bi-download me-1"></i> Download Source Code (.zip)
-            </a>
-        </div>
-    </div>
-</div>
 @endsection
